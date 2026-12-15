@@ -7,7 +7,8 @@
 import { NextResponse } from 'next/server';
 import { and, eq, isNull, ne, or } from 'drizzle-orm';
 import { db } from '../../db/client';
-import { rounds, courses, tees, type Round, type Course, type Tee } from '../../db/schema';
+import { rounds, courses, tees, courseMemories, type Round, type Course, type Tee, type CourseMemory } from '../../db/schema';
+import { resolveKey } from '../directory';
 import { getSessionUser, type SessionUser } from './session';
 import { canViewRound, canEditRound, canEditCourse } from './permissions';
 
@@ -82,4 +83,13 @@ export async function canEditTee(teeId: number, viewer: SessionUser): Promise<bo
     if (e instanceof HttpError) return false;
     throw e;
   }
+}
+
+/** A memory in the book, only if it is `viewer`'s own. Memories are private: the admin can't read
+ * other players' either. Anything else is a 404, so memory ids can't be probed. */
+export async function requireMemoryOwner(memoryId: number, viewer: SessionUser): Promise<CourseMemory> {
+  if (!Number.isInteger(memoryId)) throw new HttpError(404, 'Memory not found');
+  const [m] = await db.select().from(courseMemories).where(eq(courseMemories.id, memoryId));
+  if (!m || m.userId !== viewer.id) throw new HttpError(404, 'Memory not found');
+  return { ...m, courseKey: resolveKey(m.courseKey) };
 }
