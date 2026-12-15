@@ -6,6 +6,19 @@ entry here, then either push an annotated tag `vX.Y.Z` or run the Release workfl
 Either way the workflow publishes the GitHub release from this file and refuses if the version or
 the entry is missing. While the app is pre-1.0 every release bumps the patch number (0.0.1, 0.0.2, …).
 
+## 0.0.41 — 2026-12-15
+
+### Ireland challenge: counties and provinces
+The Played page now turns your course list into a challenge (#43).
+- **Achievements** for counties (your first, 8, 16 and all 32; every county in the Republic; all
+  six in Northern Ireland), provinces (all four, and each of Leinster, Munster, Connacht and Ulster
+  complete) and clearing a county (every course in it played).
+- **All 32 counties**, most complete first: played / total, a progress bar, your last round there,
+  and the nearest course you haven't played, which jumps to it on the map.
+- Ticking a course updates it straight away.
+- Known gap: some counties are missing clubs in our list, so they're easier to clear than they
+  should be (#38). The page says so.
+
 ## 0.0.40 — 2026-09-26
 
 ### Better Than Most: new name, new look, and a dark theme
