@@ -35,6 +35,8 @@ export type MapCourse = DirectoryCourse & {
   rounds: number;
   /** Position in the top-100 ranking, or null. */
   rank: number | null;
+  /** Memories of this course in the player's book. */
+  memories: number;
 };
 
 /** A small flag in a disc — green when played, gold-ringed when in the top 100 (styles: globals.css). */
@@ -212,6 +214,25 @@ export function CourseMap({
       b.textContent = c.ticked ? 'Played ✓ — undo' : 'I’ve played here';
       b.onclick = () => latest.current.onToggle?.(c.key, !c.ticked);
       root.append(b);
+    }
+    // The book: write a memory of this course, or read the ones already written. Owner only: a
+    // read-only (shared) map has no links into the viewer's own book.
+    if (onToggle) {
+      const book = document.createElement('p');
+      book.className = 'text-xs !m-0 flex flex-wrap gap-x-3';
+      const write = document.createElement('a');
+      write.href = `/book/new?course=${encodeURIComponent(c.key)}`;
+      write.className = 'underline font-medium';
+      write.textContent = 'Write a memory';
+      book.append(write);
+      if (c.memories > 0) {
+        const read = document.createElement('a');
+        read.href = `/book?course=${encodeURIComponent(c.key)}`;
+        read.className = 'underline';
+        read.textContent = `${c.memories} ${c.memories === 1 ? 'memory' : 'memories'} in your book`;
+        book.append(read);
+      }
+      root.append(book);
     }
     if (c.website) {
       const a = document.createElement('a');

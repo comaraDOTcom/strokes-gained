@@ -313,6 +313,35 @@ export const playedShares = pgTable('played_shares', {
 });
 
 // ---------------------------------------------------------------------------
+// The book: course memories
+// ---------------------------------------------------------------------------
+
+/**
+ * A dated memory of playing a course: what happened, in the player's words, and a 1–5 rating.
+ * Keyed on the directory like `played_courses` (`course_key` is a directory key, not a foreign
+ * key), so a memory works for any course in Ireland, scorecard or not. Many per course: one per
+ * visit. Private to the player. Validated in src/lib/book/memories.ts, not by DB CHECKs.
+ */
+export const courseMemories = pgTable(
+  'course_memories',
+  {
+    id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    courseKey: text('course_key').notNull(),
+    playedOn: text('played_on').notNull(), // ISO date (YYYY-MM-DD), like rounds.played_on
+    title: text('title'),
+    body: text('body'),
+    // 1 (poor) – 5 (unforgettable); null = not rated.
+    rating: integer('rating'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (t) => ({ userIdx: index('course_memories_user_id_idx').on(t.userId, t.playedOn) }),
+);
+
+// ---------------------------------------------------------------------------
 // Billing (issue #54, plan in docs/billing/plan.md)
 // ---------------------------------------------------------------------------
 
@@ -373,6 +402,7 @@ export type User = typeof user.$inferSelect;
 export type InvitedEmail = typeof invitedEmails.$inferSelect;
 export type CourseRequest = typeof courseRequests.$inferSelect;
 export type PlayedCourse = typeof playedCourses.$inferSelect;
+export type CourseMemory = typeof courseMemories.$inferSelect;
 export type Course = typeof courses.$inferSelect;
 export type NewCourse = typeof courses.$inferInsert;
 export type Tee = typeof tees.$inferSelect;

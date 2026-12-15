@@ -30,7 +30,7 @@ export function SharedMap({
   const profile = useMemo(() => buildPlayedProfile(directory, playedKeys, [], rankOf), [directory, playedKeys, rankOf]);
   const played = useMemo(() => new Set(profile.played.map((p) => p.course.key)), [profile]);
   const mapCourses: MapCourse[] = useMemo(
-    () => directory.map((c) => ({ ...c, played: played.has(c.key), ticked: false, rounds: 0, rank: rankOf.get(c.key) ?? null })),
+    () => directory.map((c) => ({ ...c, played: played.has(c.key), ticked: false, rounds: 0, memories: 0, rank: rankOf.get(c.key) ?? null })),
     [directory, played, rankOf],
   );
   const [focus, setFocus] = useState<{ key: string; n: number } | null>(null);

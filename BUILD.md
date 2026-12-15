@@ -340,7 +340,7 @@ automatically.
   overrides incl. refusing a bad `add` key or non-county; `mergeWithPrevious` stale/un-stale/exclude;
   `buildPlayedProfile` (ticked ∪ rounds, per-county, unknown keys); DB: tick/untick idempotent and
   per player; only the player's rounds on linked courses count.
-- **Share link (issue #44, 0.0.41):** `played_shares` (user_id PK, unique `token`), no row = not
+- **Share link (issue #44, 0.0.42):** `played_shares` (user_id PK, unique `token`), no row = not
   shared. `src/lib/directory/share.ts`: `startSharing` (keeps an existing link), `rotateShareToken`
   (old link dies at once), `stopSharing` (deletes; sharing again issues a new token),
   `resolveShare(token)` → `{ ownerId, displayName }` or null. Token = 18 random bytes base64url (24
@@ -378,6 +378,28 @@ automatically.
 **Not built yet (follow-ups):** sharing a profile with friends; other countries; a per-county
 "completion" view; letting players suggest directory fixes in-app (today: course requests →
 admin edits `overrides.json`).
+
+## Phase 8 — The book: course memories (first piece)
+
+**Goal:** a golf "book" on top of the Played map: dated memories of courses played. No photos yet.
+
+- **Schema:** `course_memories (id, user_id → user cascade, course_key, played_on YYYY-MM-DD, title?,
+  body?, rating 1–5?, created_at, updated_at)`, index `(user_id, played_on)`. `course_key` is a
+  directory key like `played_courses.course_key`; many memories per course.
+- **Rules** (`src/lib/book/memories.ts`, pure): course must be in the directory (stored under its
+  current key); date real and not after today in Europe/Dublin; title ≤ 120, body ≤ 20,000, blank
+  → null; rating integer 1–5 or null; a memory needs a title, body or rating. PATCH touches only
+  the keys sent and may not leave the memory empty.
+- **Writes** (`src/lib/book/queries.ts`): create and course change tick the course off in the same
+  transaction; delete leaves the tick.
+- **Authorization:** `requireMemoryOwner` in `guards.ts`. Owner only; everyone else, the admin
+  included, gets 404.
+- **API:** `POST /api/book/memories`; `PATCH`/`DELETE /api/book/memories/[memoryId]`.
+- **UI:** `/book` (by year, newest first; stats: memories, courses, average rating; `?course=`
+  narrows to one course), `/book/new?course=`, `/book/[id]` (read; `?edit=1` edit + delete). The
+  Played map popup links **Write a memory** and "n memories in your book".
+- **Tests:** validation table, Irish "today", book ordering/grouping, stats; DB: tick on create
+  and on move, owner-only update/delete, guard 404 matrix, cascade on user delete.
 
 ## Verification
 
