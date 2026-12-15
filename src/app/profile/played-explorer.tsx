@@ -19,15 +19,19 @@ export function PlayedExplorer({
   directory,
   initialTicked,
   roundCourses,
+  memoryCounts,
   top100,
 }: {
   directory: DirectoryCourse[];
   initialTicked: string[];
   roundCourses: RoundCourse[];
+  /** key -> how many memories the player has written in their book about that course. */
+  memoryCounts: [string, number][];
   /** The top-100 challenge: key -> rank pairs and a label ("Golf Digest Ireland Top 100 (2023)"). */
   top100: { ranks: [string, number][]; label: string };
 }) {
   const rankOf = useMemo(() => new Map(top100.ranks), [top100.ranks]);
+  const memoriesOf = useMemo(() => new Map(memoryCounts), [memoryCounts]);
   const hasTop100 = rankOf.size > 0;
   const [onlyTop100, setOnlyTop100] = useState(false);
   const [ticked, setTicked] = useState(() => new Set(initialTicked));
@@ -53,9 +57,9 @@ export function PlayedExplorer({
     () =>
       directory.map((c) => {
         const p = playedByKey.get(c.key);
-        return { ...c, played: Boolean(p), ticked: p?.ticked ?? false, rounds: p?.rounds ?? 0, rank: rankOf.get(c.key) ?? null };
+        return { ...c, played: Boolean(p), ticked: p?.ticked ?? false, rounds: p?.rounds ?? 0, rank: rankOf.get(c.key) ?? null, memories: memoriesOf.get(c.key) ?? 0 };
       }),
-    [directory, playedByKey, rankOf],
+    [directory, playedByKey, rankOf, memoriesOf],
   );
 
   async function toggle(key: string, played: boolean) {
@@ -135,7 +139,7 @@ export function PlayedExplorer({
           </p>
         </div>
         <CourseMap courses={mapCourses} onToggle={toggle} focus={focus} top100Label={top100.label} />
-        <p className="text-xs text-muted">Zoom in (or tap a group) to see each course; tap a flag to tick it off. Click the map first to zoom with your scroll wheel.</p>
+        <p className="text-xs text-muted">Zoom in (or tap a group) to see each course; tap a flag to tick it off or write a memory of it for your book. Click the map first to zoom with your scroll wheel.</p>
       </section>
 
       {error && <p className="text-neg text-sm">{error}</p>}

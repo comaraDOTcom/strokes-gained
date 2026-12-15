@@ -309,6 +309,15 @@ then `pnpm directory:top100 list.txt --source "<where it's from>"`. The script m
 a directory course and lists any it couldn't match confidently (set those `key`s by hand, or add the
 course to `overrides.json` first). A test keeps the file consistent with the directory.
 
+## The book: course memories
+
+`/book` (nav **Book**) is a player's golf book: dated memories of courses they've played, each with
+an optional title, free text and a 1–5 rating. Open it from a course pin on the Played map
+(**Write a memory**) or from the Book page. Memories are private to the player who wrote them (the
+admin can't read them either). Writing one ticks the course off as played; deleting it leaves the
+tick. Table `course_memories`, keyed on the directory like `played_courses`. Logic in
+`src/lib/book/` (see `BUILD.md` Phase 8). Photos, sharing and achievements are follow-ups.
+
 ## Inviting someone: the sign-up flow
 
 What a new player goes through, and where each piece lives:

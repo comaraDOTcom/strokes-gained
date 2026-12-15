@@ -2,6 +2,8 @@ import { cookies } from 'next/headers';
 import { requirePageUser } from '@/lib/auth/session';
 import { DIRECTORY, DIRECTORY_FETCHED_AT, TOP100, TOP100_RANK } from '@/lib/directory';
 import { loadPlayedInputs } from '@/lib/directory/queries';
+import { listMemories } from '@/lib/book/queries';
+import { memoriesByCourse } from '@/lib/book/memories';
 import { SCENE_COOKIE, SCENE_LABELS, parseScenePreference, resolveScene } from '@/lib/scene/scene';
 import { PlayedExplorer } from './played-explorer';
 import { ScenePicker } from './scene-picker';
@@ -16,7 +18,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function ProfilePage() {
   const me = await requirePageUser();
-  const { tickedKeys, roundCourses } = await loadPlayedInputs(me.id);
+  const [{ tickedKeys, roundCourses }, memories] = await Promise.all([loadPlayedInputs(me.id), listMemories(me.id)]);
   const scenePref = parseScenePreference((await cookies()).get(SCENE_COOKIE)?.value);
   const scene = resolveScene(scenePref);
   const autoScene = resolveScene('auto');
@@ -47,6 +49,7 @@ export default async function ProfilePage() {
           directory={[...DIRECTORY]}
           initialTicked={tickedKeys}
           roundCourses={roundCourses}
+          memoryCounts={[...memoriesByCourse(memories)].map(([key, { count }]) => [key, count] as [string, number])}
           top100={{ ranks: [...TOP100_RANK], label: `${TOP100.title}${TOP100.year ? ` (${TOP100.year})` : ''}` }}
         />
       )}
