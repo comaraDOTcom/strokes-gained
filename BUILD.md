@@ -364,8 +364,19 @@ automatically.
   UI: gold `#n` badge, gold map ring, "Top 100" stat tile, "Top 100 only, in rank order" filter —
   all hidden while the list is empty.
 
-**Not built yet (follow-ups):** sharing a profile with friends; other countries; a per-county
-"completion" view; letting players suggest directory fixes in-app (today: course requests →
+- **Ireland challenge** (`src/lib/directory/achievements.ts`, tested; issue #43):
+  `buildCountyCompletion(profile, directory)` gives all 32 counties with province, played / total,
+  percent (rounded down, so 299/300 is 99), cleared (every listed course played), last round date
+  (ticks carry no date) and the unplayed course in the county nearest to any played course
+  (`metresBetween`). `buildAchievements(counties)` lists every achievement, earned or not, with
+  progress / target: counties 1/8/16/32, the 26, the Six, all four provinces, each province
+  complete, 1 and 4 counties cleared. `PROVINCES` uses the four historic provinces (Ulster = 9).
+  UI: an "Ireland challenge" card on `/profile`, recomputed client-side so ticks update it at once,
+  with a caveat that clearing depends on the directory being complete. A test against the
+  committed directory requires every county to have at least one course.
+
+**Not built yet (follow-ups):** sharing a profile with friends; other countries; a county fill on
+the map; letting players suggest directory fixes in-app (today: course requests →
 admin edits `overrides.json`).
 
 ## Phase 8 — The book: course memories (first piece)

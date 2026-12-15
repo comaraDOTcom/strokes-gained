@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import type { DirectoryCourse } from '@/lib/directory/build';
 import { buildPlayedProfile, matchesQuery, type RoundCourse } from '@/lib/directory/profile';
 import type { MapCourse } from './course-map';
+import { IrelandChallenge } from './ireland-challenge';
 
 // Leaflet needs `window`; render the map on the client only.
 const CourseMap = dynamic(() => import('./course-map').then((m) => m.CourseMap), {
@@ -142,6 +143,8 @@ export function PlayedExplorer({
       </section>
 
       {error && <p className="text-neg text-sm">{error}</p>}
+
+      <IrelandChallenge profile={profile} directory={directory} onFocus={focusOn} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="border rounded-xl bg-card p-4 space-y-3 self-start">

@@ -295,6 +295,12 @@ incomplete result) — just run it again; tick **allow drops** only when the cha
 `src/lib/directory/data/overrides.json` (`exclude` / `set` / `add`) and run it again. Keys are
 never silently dropped (see `BUILD.md` Phase 7).
 
+**Ireland challenge.** Below the map, `/profile` shows achievements for counties (1, 8, 16, all 32;
+the 26 in the Republic; the six in Northern Ireland), provinces (all four; each of Leinster,
+Munster, Connacht and Ulster complete) and cleared counties (every course in the directory for a
+county), then all 32 counties with played / total, last round and the nearest unplayed course.
+Logic: `src/lib/directory/achievements.ts`.
+
 **Top 100 challenge.** `src/lib/directory/data/top100.json` holds a ranking (currently the Golf
 Digest Ireland Top 100, 2023). Ranked courses get a gold `#n` badge and a gold ring on the map,
 `/profile` shows "Top 100: played / ranked" and a "Top 100 only, in rank order" filter. It's empty
