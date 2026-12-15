@@ -232,7 +232,7 @@ export function PlayedExplorer({
 }
 
 /** "#12" in the top-100 gold, before a ranked course's name. */
-function RankBadge({ rank }: { rank: number | undefined }) {
+export function RankBadge({ rank }: { rank: number | undefined }) {
   if (rank === undefined) return null;
   return (
     <span className="mr-1.5 inline-block rounded bg-eagle/20 px-1 font-mono text-[11px] text-ink align-[1px]" title={`Top 100: #${rank}`}>
@@ -241,7 +241,7 @@ function RankBadge({ rank }: { rank: number | undefined }) {
   );
 }
 
-function Stat({ label, value, of, title }: { label: string; value: number; of?: number; title?: string }) {
+export function Stat({ label, value, of, title }: { label: string; value: number; of?: number; title?: string }) {
   return (
     <div className="border rounded-xl bg-card px-4 py-3" title={title}>
       <p className="font-mono text-xs text-muted uppercase tracking-wide">{label}</p>

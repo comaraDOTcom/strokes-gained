@@ -6,6 +6,20 @@ entry here, then either push an annotated tag `vX.Y.Z` or run the Release workfl
 Either way the workflow publishes the GitHub release from this file and refuses if the version or
 the entry is missing. While the app is pre-1.0 every release bumps the patch number (0.0.1, 0.0.2, …).
 
+## 0.0.41 — 2026-12-15
+
+### Share your courses-played map with a link (#44)
+You can now send friends a read-only link to your map, and they don't need an account to open it.
+- **Share my map**, on the Played page. Off until you turn it on. It gives you a link to send on
+  WhatsApp or anywhere else; on a phone, **Share link** opens the share sheet.
+- **What friends see:** the map with your courses in green, your counts (courses, counties, 18- and
+  9-hole, Top 100 when the ranking is loaded) and your courses by county. Your first name heads the
+  page. They never see your rounds, scores, dates, email or account.
+- **New link** replaces the link, and the old one stops working. **Stop sharing** turns it off;
+  turning it on again gives a new link.
+- Shared pages are kept out of search engines, and the link isn't passed on to map tiles or club
+  websites.
+
 ## 0.0.40 — 2026-09-26
 
 ### Better Than Most: new name, new look, and a dark theme

@@ -7,7 +7,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSessionCookie } from 'better-auth/cookies';
 
 // The Stripe webhook authenticates by signature, not session (src/app/api/billing/webhook/route.ts).
-const PUBLIC = [/^\/login(\/|$)/, /^\/join\//, /^\/api\/auth(\/|$)/, /^\/api\/billing\/webhook$/];
+// A shared "courses played" map is public by design: the token is the access (issue #44,
+// src/app/played/[token]/page.tsx). Exactly one path segment, so nothing under it is opened up.
+const PUBLIC = [/^\/login(\/|$)/, /^\/join\//, /^\/played\/[^/]+$/, /^\/api\/auth(\/|$)/, /^\/api\/billing\/webhook$/];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

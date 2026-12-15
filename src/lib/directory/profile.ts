@@ -102,3 +102,12 @@ export function matchesQuery(course: DirectoryCourse, query: string): boolean {
   const hay = fold(`${course.name} ${course.county ?? ''}`);
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
+
+/**
+ * What a public share link (issue #44) may show: the set of courses played, nothing else. Rounds
+ * count a course as played, but their number and dates stay private, so the shared page builds its
+ * profile from these keys alone (`buildPlayedProfile(directory, sharedPlayedKeys(...), [])`).
+ */
+export function sharedPlayedKeys(tickedKeys: readonly string[], roundCourses: readonly RoundCourse[]): string[] {
+  return [...new Set([...tickedKeys, ...roundCourses.map((r) => r.directoryKey)])].sort();
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlayedProfile, matchesQuery } from './profile';
+import { buildPlayedProfile, matchesQuery, sharedPlayedKeys } from './profile';
 import type { DirectoryCourse } from './build';
 
 const c = (key: string, name: string, county: string | null, holes: number | null): DirectoryCourse => ({
@@ -69,5 +69,23 @@ describe('matchesQuery', () => {
     expect(matchesQuery(DIR[2]!, 'clare lahinch')).toBe(true);
     expect(matchesQuery(DIR[2]!, 'lahinch kerry')).toBe(false);
     expect(matchesQuery(DIR[2]!, '  ')).toBe(true);
+  });
+});
+
+describe('sharedPlayedKeys', () => {
+  it('keeps every played course, ticked or from rounds, and drops round counts and dates', () => {
+    const ticked = ['osm:way/3', 'osm:way/2'];
+    const rounds = [
+      { directoryKey: 'osm:way/2', playedOn: '2026-05-01' },
+      { directoryKey: 'osm:way/1', playedOn: '2026-06-01' },
+    ];
+    const keys = sharedPlayedKeys(ticked, rounds);
+    expect(keys).toEqual(['osm:way/1', 'osm:way/2', 'osm:way/3']);
+    const shared = buildPlayedProfile(DIR, keys, []);
+    // Same courses and stats as the owner sees…
+    expect(shared.stats).toEqual(buildPlayedProfile(DIR, ticked, rounds).stats);
+    // …but no trace of a round.
+    expect(shared.played.every((e) => e.rounds === 0 && e.lastPlayed === null)).toBe(true);
+    expect(JSON.stringify(keys)).not.toContain('2026-');
   });
 });
