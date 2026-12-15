@@ -2,23 +2,30 @@ import { cookies } from 'next/headers';
 import { requirePageUser } from '@/lib/auth/session';
 import { DIRECTORY, DIRECTORY_FETCHED_AT, TOP100, TOP100_RANK } from '@/lib/directory';
 import { loadPlayedInputs } from '@/lib/directory/queries';
+import { getShareToken } from '@/lib/directory/share';
 import { listMemories } from '@/lib/book/queries';
 import { memoriesByCourse } from '@/lib/book/memories';
 import { SCENE_COOKIE, SCENE_LABELS, parseScenePreference, resolveScene } from '@/lib/scene/scene';
 import { PlayedExplorer } from './played-explorer';
 import { ScenePicker } from './scene-picker';
+import { ShareCard } from './share-card';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Your golf profile: every course you've played, on a map. Private to you, like your rounds.
+ * Your golf profile: every course you've played, on a map. Private to you, like your rounds, unless
+ * you turn on the read-only share link (issue #44, /played/<token>).
  * The directory is every course on the island of Ireland (src/lib/directory); courses where you've
  * logged a round count automatically once they're linked to it. Below the map: your account and
  * the backdrop setting (the nav's name/initial links straight to #settings).
  */
 export default async function ProfilePage() {
   const me = await requirePageUser();
-  const [{ tickedKeys, roundCourses }, memories] = await Promise.all([loadPlayedInputs(me.id), listMemories(me.id)]);
+  const [{ tickedKeys, roundCourses }, memories, shareToken] = await Promise.all([
+    loadPlayedInputs(me.id),
+    listMemories(me.id),
+    getShareToken(me.id),
+  ]);
   const scenePref = parseScenePreference((await cookies()).get(SCENE_COOKIE)?.value);
   const scene = resolveScene(scenePref);
   const autoScene = resolveScene('auto');
@@ -53,6 +60,8 @@ export default async function ProfilePage() {
           top100={{ ranks: [...TOP100_RANK], label: `${TOP100.title}${TOP100.year ? ` (${TOP100.year})` : ''}` }}
         />
       )}
+
+      {DIRECTORY.length > 0 && <ShareCard initialToken={shareToken} />}
 
       <p className="text-xs text-muted">
         Course list from{' '}

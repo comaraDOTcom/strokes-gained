@@ -298,6 +298,20 @@ export const playedCourses = pgTable(
   (t) => ({ pk: primaryKey({ columns: [t.userId, t.courseKey] }) }),
 );
 
+/**
+ * A player's public "courses played" link (issue #44): `/played/<token>` shows their map read-only to
+ * anyone with the link. Off by default, so no row means not shared. Stopping deletes the row, and
+ * sharing again issues a new token, so an old link never comes back to life. The token is the only
+ * thing in the URL: never the user id or email (src/lib/directory/share.ts).
+ */
+export const playedShares = pgTable('played_shares', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
 // ---------------------------------------------------------------------------
 // The book: course memories
 // ---------------------------------------------------------------------------

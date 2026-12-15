@@ -340,6 +340,17 @@ automatically.
   overrides incl. refusing a bad `add` key or non-county; `mergeWithPrevious` stale/un-stale/exclude;
   `buildPlayedProfile` (ticked ∪ rounds, per-county, unknown keys); DB: tick/untick idempotent and
   per player; only the player's rounds on linked courses count.
+- **Share link (issue #44, 0.0.42):** `played_shares` (user_id PK, unique `token`), no row = not
+  shared. `src/lib/directory/share.ts`: `startSharing` (keeps an existing link), `rotateShareToken`
+  (old link dies at once), `stopSharing` (deletes; sharing again issues a new token),
+  `resolveShare(token)` → `{ ownerId, displayName }` or null. Token = 18 random bytes base64url (24
+  chars), shape-checked before the DB. `POST /api/played-share {action: 'start' | 'rotate'}`,
+  `DELETE /api/played-share`, own link only. Public page `/played/<token>` (the middleware opens
+  exactly one segment): 404 for unknown/malformed/stopped tokens; shows stats, read-only map
+  (`CourseMap` without `onToggle`) and courses by county, built from `sharedPlayedKeys` (ticked ∪
+  round courses, no counts or dates). First name only (`publicDisplayName`, never an email);
+  `noindex` and `referrer: no-referrer` so the token doesn't leak to tiles or club sites.
+  Tests: token shape, display name, start/rotate/stop/resolve, cascade on user delete, middleware.
 
 - **Data-quality rules learned from the first fetches:** Overpass `out tags center bb` returns
   only bounds for ways (use the box middle); a 200 response can carry PARTIAL results plus a

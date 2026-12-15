@@ -60,7 +60,8 @@ export function CourseMap({
   top100Label = 'Top 100',
 }: {
   courses: MapCourse[];
-  onToggle: (key: string, played: boolean) => void;
+  /** Omit for a read-only map (the public share page): popups say "Played" instead of a toggle. */
+  onToggle?: (key: string, played: boolean) => void;
   /** Pan to this course and open its popup (set when a course is picked from the list). */
   focus: { key: string; n: number } | null;
   /** e.g. "Golf Digest Ireland Top 100 (2023)" — shown in the popup of a ranked course. */
@@ -195,33 +196,44 @@ export function CourseMap({
       r.textContent = `${c.rounds} round${c.rounds === 1 ? '' : 's'} logged here`;
       root.append(r);
     }
-    // A logged round is proof enough, so only hand-ticked courses get the toggle.
-    if (c.rounds === 0) {
+    const { onToggle } = latest.current;
+    if (!onToggle) {
+      if (c.played) {
+        const p = document.createElement('p');
+        p.className = 'text-xs text-pos font-medium !m-0';
+        p.textContent = 'Played ✓';
+        root.append(p);
+      }
+    } else if (c.rounds === 0) {
+      // A logged round is proof enough, so only hand-ticked courses get the toggle.
       const b = document.createElement('button');
       b.type = 'button';
       b.className = c.ticked
         ? 'rounded-lg border border-line-strong px-2.5 py-1 text-xs'
         : 'bg-ink text-paper rounded-lg px-2.5 py-1 text-xs font-medium';
       b.textContent = c.ticked ? 'Played ✓ — undo' : 'I’ve played here';
-      b.onclick = () => latest.current.onToggle(c.key, !c.ticked);
+      b.onclick = () => latest.current.onToggle?.(c.key, !c.ticked);
       root.append(b);
     }
-    // The book: write a memory of this course, or read the ones already written.
-    const book = document.createElement('p');
-    book.className = 'text-xs !m-0 flex flex-wrap gap-x-3';
-    const write = document.createElement('a');
-    write.href = `/book/new?course=${encodeURIComponent(c.key)}`;
-    write.className = 'underline font-medium';
-    write.textContent = 'Write a memory';
-    book.append(write);
-    if (c.memories > 0) {
-      const read = document.createElement('a');
-      read.href = `/book?course=${encodeURIComponent(c.key)}`;
-      read.className = 'underline';
-      read.textContent = `${c.memories} ${c.memories === 1 ? 'memory' : 'memories'} in your book`;
-      book.append(read);
+    // The book: write a memory of this course, or read the ones already written. Owner only: a
+    // read-only (shared) map has no links into the viewer's own book.
+    if (onToggle) {
+      const book = document.createElement('p');
+      book.className = 'text-xs !m-0 flex flex-wrap gap-x-3';
+      const write = document.createElement('a');
+      write.href = `/book/new?course=${encodeURIComponent(c.key)}`;
+      write.className = 'underline font-medium';
+      write.textContent = 'Write a memory';
+      book.append(write);
+      if (c.memories > 0) {
+        const read = document.createElement('a');
+        read.href = `/book?course=${encodeURIComponent(c.key)}`;
+        read.className = 'underline';
+        read.textContent = `${c.memories} ${c.memories === 1 ? 'memory' : 'memories'} in your book`;
+        book.append(read);
+      }
+      root.append(book);
     }
-    root.append(book);
     if (c.website) {
       const a = document.createElement('a');
       a.href = c.website;
