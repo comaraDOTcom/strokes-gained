@@ -6,6 +6,18 @@ entry here, then either push an annotated tag `vX.Y.Z` or run the Release workfl
 Either way the workflow publishes the GitHub release from this file and refuses if the version or
 the entry is missing. While the app is pre-1.0 every release bumps the patch number (0.0.1, 0.0.2, …).
 
+## 0.0.41 — 2026-12-15
+
+### Your golf book: memories of the courses you've played
+A new **Book** page. Write down a day on a course: the date, a title, what happened, and a
+rating out of five. Memories are private to you, like your rounds.
+- **From the map.** Tap any course on the Played map and choose **Write a memory**. A course you
+  have memories of says how many, with a link to read them.
+- **Your book** lists every memory by year, newest first, with how many you've written, how many
+  courses they cover, and your average rating. Open one to read it, edit it or delete it.
+- Writing a memory ticks the course off as played. Deleting the memory leaves it ticked.
+- Photos come next.
+
 ## 0.0.40 — 2026-09-26
 
 ### Better Than Most: new name, new look, and a dark theme
