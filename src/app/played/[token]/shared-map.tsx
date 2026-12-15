@@ -85,9 +85,9 @@ export function SharedMap({
         {ordered.length === 0 ? (
           <p className="text-sm text-muted">No courses ticked off yet.</p>
         ) : (
-          <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <div className="sm:columns-2 gap-x-6">
             {ordered.map(([county, list]) => (
-              <div key={county}>
+              <div key={county} className="break-inside-avoid mb-3">
                 <p className="font-mono text-xs text-muted uppercase tracking-wide">
                   {county} · {list.length}
                 </p>
